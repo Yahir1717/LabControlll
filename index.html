@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LabControl v3 - Sistema de Gestión de Laboratorio</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f2f5;
+      margin: 0;
+      padding: 0;
+      color: #222;
+    }
+    .header {
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 15px 20px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+    .header p {
+      margin: 4px 0 0 0;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .nav {
+      background-color: #334155;
+      padding: 8px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav button {
+      background-color: #475569;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .nav button:hover,
+    .nav button.active {
+      background-color: #2563eb;
+    }
+    .nav .btn-reset {
+      margin-left: auto;
+      background-color: #64748b;
+      font-size: 12px;
+      padding: 7px 12px;
+    }
+    .nav .btn-reset:hover {
+      background-color: #dc2626;
+    }
+    .container {
+      padding: 20px;
+      max-width: 960px;
+      margin: auto;
+    }
+    .card {
+      background: #fff;
+      padding: 15px;
+      border: 1px solid #cbd5e1;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin-top: 0;
+      font-size: 16px;
+      border-bottom: 2px solid #2563eb;
+      padding-bottom: 6px;
+      color: #1e293b;
+    }
+    .form-row {
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .form-row label {
+      display: inline-block;
+      width: 150px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .form-row input,
+    .form-row select {
+      padding: 6px 8px;
+      width: 240px;
+      max-width: 100%;
+      border: 1px solid #94a3b8;
+      font-size: 13px;
+    }
+    .btn-save {
+      background-color: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .btn-save:hover {
+      background-color: #15803d;
+    }
+    .btn-del {
+      background-color: #dc2626;
+      color: #fff;
+      border: none;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: bold;
+    }
+    .btn-del:hover {
+      background-color: #b91c1c;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #e2e8f0;
+      color: #1e293b;
+    }
+    .badge-ok {
+      background: #dcfce7;
+      color: #166534;
+      padding: 2px 6px;
+      font-weight: bold;
+      display: inline-block;
+    }
+    .badge-warn {
+      background: #fef9c3;
+      color: #854d0e;
+      padding: 2px 6px;
+      font-weight: bold;
+      display: inline-block;
+    }
+    .badge-err {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 2px 6px;
+      font-weight: bold;
+      display: inline-block;
+    }
+    .section {
+      display: none;
+    }
+    .section.active {
+      display: block;
+    }
+    .msg {
+      color: #166534;
+      font-weight: bold;
+      font-size: 13px;
+      margin-left: 10px;
+    }
+    .empty-row {
+      text-align: center;
+      color: #64748b;
+      font-style: italic;
+    }
+    .storage-note {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 8px;
+    }
+    @media (max-width: 600px) {
+      .nav .btn-reset {
+        margin-left: 0;
+      }
+      .form-row label {
+        width: 100%;
+      }
+      .form-row input,
+      .form-row select {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>LabControl v3 - Control de Laboratorio de Cómputo</h1>
+  <p>Red de Laboratorio (Ref. 192.168.1.50) | Sesión Activa: Administrador | Persistencia Local (localStorage)</p>
+</div>
+
+<div class="nav">
+  <button id="btn-prestamos" class="active" onclick="verSeccion('prestamos')">Préstamos de PC</button>
+  <button id="btn-equipos" onclick="verSeccion('equipos')">Inventario de Equipos</button>
+  <button id="btn-tickets" onclick="verSeccion('tickets')">Tickets de Falla</button>
+  <button id="btn-usuarios" onclick="verSeccion('usuarios')">Usuarios</button>
+  <button class="btn-reset" onclick="restaurarDatosFabrica()" title="Restablece los registros iniciales de demostración">Restaurar datos de fábrica</button>
+</div>
+
+<div class="container">
+
+  <!-- SECCIÓN: PRÉSTAMOS -->
+  <div id="sec-prestamos" class="section active">
+    <div class="card">
+      <h2>Registrar Nuevo Préstamo de Equipo</h2>
+      <div class="form-row">
+        <label for="p-matricula">Matrícula / ID:</label>
+        <input type="text" id="p-matricula" placeholder="Ej. 20240015">
+      </div>
+      <div class="form-row">
+        <label for="p-alumno">Nombre Alumno:</label>
+        <input type="text" id="p-alumno" placeholder="Ej. Ana López">
+      </div>
+      <div class="form-row">
+        <label for="p-equipo">Equipo Asignado:</label>
+        <select id="p-equipo"></select>
+      </div>
+      <div class="form-row">
+        <label for="p-materia">Materia / Práctica:</label>
+        <input type="text" id="p-materia" placeholder="Ej. Redes de Computadoras">
+      </div>
+      <button class="btn-save" onclick="agregarPrestamo()">Guardar Préstamo</button>
+      <span id="msg-prestamo" class="msg"></span>
+    </div>
+
+    <div class="card">
+      <h2>Préstamos Activos en Laboratorio</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Matrícula</th>
+              <th>Alumno</th>
+              <th>Equipo</th>
+              <th>Materia</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-prestamos"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN: INVENTARIO DE EQUIPOS -->
+  <div id="sec-equipos" class="section">
+    <div class="card">
+      <h2>Agregar Equipo al Inventario</h2>
+      <div class="form-row">
+        <label for="e-codigo">Código Equipo:</label>
+        <input type="text" id="e-codigo" placeholder="Ej. PC-41">
+      </div>
+      <div class="form-row">
+        <label for="e-ubicacion">Ubicación / Rack:</label>
+        <input type="text" id="e-ubicacion" placeholder="Ej. Sala 2 - Switch 7">
+      </div>
+      <div class="form-row">
+        <label for="e-estado">Estado:</label>
+        <select id="e-estado">
+          <option value="Disponible">Disponible</option>
+          <option value="En Mantenimiento">En Mantenimiento</option>
+        </select>
+      </div>
+      <button class="btn-save" onclick="agregarEquipo()">Registrar Equipo</button>
+      <span id="msg-equipo" class="msg"></span>
+    </div>
+
+    <div class="card">
+      <h2>Inventario General (40 Equipos Registrados + Altas)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Especificaciones</th>
+              <th>Ubicación</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-equipos"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN: TICKETS DE FALLA -->
+  <div id="sec-tickets" class="section">
+    <div class="card">
+      <h2>Reportar Incidencia / Ticket Técnico</h2>
+      <div class="form-row">
+        <label for="t-equipo">Equipo Afectado:</label>
+        <input type="text" id="t-equipo" placeholder="Ej. PC-12">
+      </div>
+      <div class="form-row">
+        <label for="t-desc">Descripción Falla:</label>
+        <input type="text" id="t-desc" placeholder="Ej. Sin acceso a red / Teclado">
+      </div>
+      <div class="form-row">
+        <label for="t-prio">Prioridad:</label>
+        <select id="t-prio">
+          <option value="Alta">Alta</option>
+          <option value="Media">Media</option>
+          <option value="Baja">Baja</option>
+        </select>
+      </div>
+      <button class="btn-save" onclick="agregarTicket()">Crear Ticket</button>
+      <span id="msg-ticket" class="msg"></span>
+    </div>
+
+    <div class="card">
+      <h2>Tickets de Soporte Abiertos</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th># Ticket</th>
+              <th>Equipo</th>
+              <th>Descripción</th>
+              <th>Prioridad</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-tickets"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECCIÓN: USUARIOS -->
+  <div id="sec-usuarios" class="section">
+    <div class="card">
+      <h2>Usuarios del Sistema (Base de Datos Local)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Usuario</th>
+              <th>Rol</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>admin@labcontrol.edu</td>
+              <td>Administrador</td>
+              <td><span class="badge-ok">Activo</span></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>soporte@labcontrol.edu</td>
+              <td>Técnico de Red</td>
+              <td><span class="badge-ok">Activo</span></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>docente@labcontrol.edu</td>
+              <td>Profesor</td>
+              <td><span class="badge-ok">Activo</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="storage-note">Los cambios realizados en préstamos, inventario y tickets se guardan automáticamente en el navegador mediante <strong>localStorage</strong> (sin requerir PHP ni MySQL).</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  var STORAGE_KEY = 'labcontrol_v3_datos';
+
+  function obtenerDatosIniciales() {
+    return {
+      contadorPrestamo: 103,
+      contadorTicket: 2,
+      prestamos: [
+        {
+          id: 101,
+          matricula: '20231045',
+          alumno: 'Carlos Méndez',
+          equipo: 'PC-08 (Lab A)',
+          materia: 'Redes I',
+          estado: 'Activo'
+        },
+        {
+          id: 102,
+          matricula: '20231089',
+          alumno: 'Sofía Ramírez',
+          equipo: 'PC-14 (Lab B)',
+          materia: 'Base de Datos',
+          estado: 'Activo'
+        }
+      ],
+      equipos: [
+        {
+          id: 'eq-1',
+          codigo: 'PC-01 a PC-20',
+          specs: 'Core i5 / 16GB RAM / Windows 11',
+          ubicacion: 'Laboratorio A (Switch 6)',
+          estado: 'Operativo'
+        },
+        {
+          id: 'eq-2',
+          codigo: 'PC-21 a PC-40',
+          specs: 'Core i5 / 16GB RAM / Windows 11',
+          ubicacion: 'Laboratorio B (Switch 7)',
+          estado: 'Operativo'
+        },
+        {
+          id: 'eq-3',
+          codigo: 'Server1',
+          specs: 'Servidor Web HTTP / DNS / DHCP',
+          ubicacion: 'Main Wiring Closet',
+          estado: 'En Línea'
+        }
+      ],
+      tickets: [
+        {
+          id: 'TK-01',
+          equipo: 'PC-19',
+          descripcion: 'Actualización de software pendiente',
+          prioridad: 'Media'
+        }
+      ]
+    };
+  }
+
+  function cargarDatos() {
+    try {
+      var guardado = localStorage.getItem(STORAGE_KEY);
+      if (guardado) {
+        var parsed = JSON.parse(guardado);
+        if (parsed && Array.isArray(parsed.prestamos) && Array.isArray(parsed.equipos) && Array.isArray(parsed.tickets)) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      // Si localStorage no está disponible, se usan los datos en memoria
+    }
+    return obtenerDatosIniciales();
+  }
+
+  var estadoApp = cargarDatos();
+
+  function guardarDatos() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(estadoApp));
+    } catch (e) {
+      // Ignora error de cuota o modo restringido sin detener la aplicación
+    }
+  }
+
+  function poblarSelectEquipos() {
+    var select = document.getElementById('p-equipo');
+    select.innerHTML = '';
+    for (var i = 1; i <= 40; i++) {
+      var num = i < 10 ? '0' + i : '' + i;
+      var lab = i <= 20 ? 'Lab A' : 'Lab B';
+      var opt = document.createElement('option');
+      opt.value = 'PC-' + num + ' (' + lab + ')';
+      opt.textContent = 'PC-' + num + ' (' + lab + ')';
+      select.appendChild(opt);
+    }
+  }
+
+  function crearBadge(texto, clase) {
+    var span = document.createElement('span');
+    span.className = clase;
+    span.textContent = texto;
+    return span;
+  }
+
+  function mostrarMensaje(elementId, texto) {
+    var el = document.getElementById(elementId);
+    el.textContent = texto;
+    clearTimeout(el._timer);
+    el._timer = setTimeout(function () {
+      el.textContent = '';
+    }, 3000);
+  }
+
+  function verSeccion(nombre) {
+    var secciones = ['prestamos', 'equipos', 'tickets', 'usuarios'];
+    for (var i = 0; i < secciones.length; i++) {
+      document.getElementById('sec-' + secciones[i]).className = 'section';
+      document.getElementById('btn-' + secciones[i]).className = '';
+    }
+    document.getElementById('sec-' + nombre).className = 'section active';
+    document.getElementById('btn-' + nombre).className = 'active';
+  }
+
+  function renderPrestamos() {
+    var tabla = document.getElementById('tabla-prestamos');
+    tabla.innerHTML = '';
+
+    if (estadoApp.prestamos.length === 0) {
+      var filaVacia = tabla.insertRow(0);
+      var celdaVacia = filaVacia.insertCell(0);
+      celdaVacia.colSpan = 7;
+      celdaVacia.className = 'empty-row';
+      celdaVacia.textContent = 'No hay préstamos activos registrados.';
+      return;
+    }
+
+    for (var i = 0; i < estadoApp.prestamos.length; i++) {
+      var p = estadoApp.prestamos[i];
+      var fila = tabla.insertRow(-1);
+      fila.insertCell(0).textContent = p.id;
+      fila.insertCell(1).textContent = p.matricula;
+      fila.insertCell(2).textContent = p.alumno;
+      fila.insertCell(3).textContent = p.equipo;
+      fila.insertCell(4).textContent = p.materia || 'Sin especificar';
+
+      var celdaEstado = fila.insertCell(5);
+      celdaEstado.appendChild(crearBadge(p.estado, 'badge-ok'));
+
+      var celdaAccion = fila.insertCell(6);
+      var btn = document.createElement('button');
+      btn.className = 'btn-del';
+      btn.textContent = 'Liberar';
+      btn.setAttribute('data-id', p.id);
+      btn.onclick = function () {
+        eliminarPrestamo(Number(this.getAttribute('data-id')));
+      };
+      celdaAccion.appendChild(btn);
+    }
+  }
+
+  function renderEquipos() {
+    var tabla = document.getElementById('tabla-equipos');
+    tabla.innerHTML = '';
+
+    if (estadoApp.equipos.length === 0) {
+      var filaVacia = tabla.insertRow(0);
+      var celdaVacia = filaVacia.insertCell(0);
+      celdaVacia.colSpan = 5;
+      celdaVacia.className = 'empty-row';
+      celdaVacia.textContent = 'No hay equipos registrados en el inventario.';
+      return;
+    }
+
+    for (var i = 0; i < estadoApp.equipos.length; i++) {
+      var eq = estadoApp.equipos[i];
+      var fila = tabla.insertRow(-1);
+      fila.insertCell(0).textContent = eq.codigo;
+      fila.insertCell(1).textContent = eq.specs;
+      fila.insertCell(2).textContent = eq.ubicacion || 'Sin asignar';
+
+      var badgeClase = (eq.estado === 'En Mantenimiento') ? 'badge-warn' : 'badge-ok';
+      var celdaEstado = fila.insertCell(3);
+      celdaEstado.appendChild(crearBadge(eq.estado, badgeClase));
+
+      var celdaAccion = fila.insertCell(4);
+      var btn = document.createElement('button');
+      btn.className = 'btn-del';
+      btn.textContent = 'Eliminar';
+      btn.setAttribute('data-id', eq.id);
+      btn.onclick = function () {
+        eliminarEquipo(this.getAttribute('data-id'));
+      };
+      celdaAccion.appendChild(btn);
+    }
+  }
+
+  function renderTickets() {
+    var tabla = document.getElementById('tabla-tickets');
+    tabla.innerHTML = '';
+
+    if (estadoApp.tickets.length === 0) {
+      var filaVacia = tabla.insertRow(0);
+      var celdaVacia = filaVacia.insertCell(0);
+      celdaVacia.colSpan = 5;
+      celdaVacia.className = 'empty-row';
+      celdaVacia.textContent = 'No hay tickets de soporte abiertos.';
+      return;
+    }
+
+    for (var i = 0; i < estadoApp.tickets.length; i++) {
+      var tk = estadoApp.tickets[i];
+      var fila = tabla.insertRow(-1);
+      fila.insertCell(0).textContent = tk.id;
+      fila.insertCell(1).textContent = tk.equipo;
+      fila.insertCell(2).textContent = tk.descripcion;
+
+      var badgeClase = tk.prioridad === 'Alta' ? 'badge-err' : (tk.prioridad === 'Media' ? 'badge-warn' : 'badge-ok');
+      var celdaPrio = fila.insertCell(3);
+      celdaPrio.appendChild(crearBadge(tk.prioridad, badgeClase));
+
+      var celdaAccion = fila.insertCell(4);
+      var btn = document.createElement('button');
+      btn.className = 'btn-del';
+      btn.textContent = 'Cerrar';
+      btn.setAttribute('data-id', tk.id);
+      btn.onclick = function () {
+        eliminarTicket(this.getAttribute('data-id'));
+      };
+      celdaAccion.appendChild(btn);
+    }
+  }
+
+  function agregarPrestamo() {
+    var mat = document.getElementById('p-matricula').value.trim();
+    var alu = document.getElementById('p-alumno').value.trim();
+    var eq = document.getElementById('p-equipo').value;
+    var sub = document.getElementById('p-materia').value.trim();
+
+    if (mat === '' || alu === '') {
+      alert('Ingresa matrícula y nombre del alumno.');
+      return;
+    }
+
+    estadoApp.prestamos.unshift({
+      id: estadoApp.contadorPrestamo++,
+      matricula: mat,
+      alumno: alu,
+      equipo: eq,
+      materia: sub || 'Práctica General',
+      estado: 'Activo'
+    });
+
+    guardarDatos();
+    renderPrestamos();
+
+    document.getElementById('p-matricula').value = '';
+    document.getElementById('p-alumno').value = '';
+    document.getElementById('p-materia').value = '';
+    mostrarMensaje('msg-prestamo', '¡Registro guardado!');
+  }
+
+  function eliminarPrestamo(id) {
+    estadoApp.prestamos = estadoApp.prestamos.filter(function (item) {
+      return item.id !== id;
+    });
+    guardarDatos();
+    renderPrestamos();
+  }
+
+  function agregarEquipo() {
+    var cod = document.getElementById('e-codigo').value.trim();
+    var ubi = document.getElementById('e-ubicacion').value.trim();
+    var est = document.getElementById('e-estado').value;
+
+    if (cod === '') {
+      alert('Ingresa el código del equipo.');
+      return;
+    }
+
+    estadoApp.equipos.unshift({
+      id: 'eq-' + Date.now(),
+      codigo: cod,
+      specs: 'Estación de Trabajo Estándar',
+      ubicacion: ubi || 'Sin asignar',
+      estado: est
+    });
+
+    guardarDatos();
+    renderEquipos();
+
+    document.getElementById('e-codigo').value = '';
+    document.getElementById('e-ubicacion').value = '';
+    mostrarMensaje('msg-equipo', '¡Equipo agregado!');
+  }
+
+  function eliminarEquipo(id) {
+    estadoApp.equipos = estadoApp.equipos.filter(function (item) {
+      return item.id !== id;
+    });
+    guardarDatos();
+    renderEquipos();
+  }
+
+  function agregarTicket() {
+    var eq = document.getElementById('t-equipo').value.trim();
+    var desc = document.getElementById('t-desc').value.trim();
+    var prio = document.getElementById('t-prio').value;
+
+    if (eq === '' || desc === '') {
+      alert('Completa el equipo afectado y la descripción de la falla.');
+      return;
+    }
+
+    var numTicket = estadoApp.contadorTicket++;
+    var codigoTicket = 'TK-' + (numTicket < 10 ? '0' + numTicket : numTicket);
+
+    estadoApp.tickets.unshift({
+      id: codigoTicket,
+      equipo: eq,
+      descripcion: desc,
+      prioridad: prio
+    });
+
+    guardarDatos();
+    renderTickets();
+
+    document.getElementById('t-equipo').value = '';
+    document.getElementById('t-desc').value = '';
+    mostrarMensaje('msg-ticket', '¡Ticket creado!');
+  }
+
+  function eliminarTicket(id) {
+    estadoApp.tickets = estadoApp.tickets.filter(function (item) {
+      return item.id !== id;
+    });
+    guardarDatos();
+    renderTickets();
+  }
+
+  function restaurarDatosFabrica() {
+    if (!confirm('¿Deseas restaurar los datos iniciales de fábrica? Se perderán los registros agregados localmente.')) {
+      return;
+    }
+    estadoApp = obtenerDatosIniciales();
+    guardarDatos();
+    renderPrestamos();
+    renderEquipos();
+    renderTickets();
+  }
+
+  // Inicialización al cargar la página
+  poblarSelectEquipos();
+  renderPrestamos();
+  renderEquipos();
+  renderTickets();
+</script>
+
+</body>
+</html>

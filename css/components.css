@@ -1,0 +1,141 @@
+.nav-btn {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nav-btn--active {
+  background: var(--brand-accent);
+  border-color: #93c5fd;
+}
+
+.badge-count {
+  background: rgba(255, 255, 255, 0.22);
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  margin-left: 0.25rem;
+}
+
+.btn {
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.btn--primary { background: var(--brand-accent); color: #fff; border-color: var(--brand-accent); }
+.btn--dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+.btn--danger-outline { color: var(--status-offline-text); border-color: var(--status-offline-border); }
+
+.code-preview {
+  background: #eff6ff;
+  border: 1px solid #93c5fd;
+  color: #1e3a8a;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.semaphore-pill {
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius);
+  font-weight: 700;
+  border: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.semaphore-pill--disponible { background: var(--status-available-bg); border-color: var(--status-available-border); color: var(--status-available-text); }
+.semaphore-pill--en_uso { background: var(--status-in-use-bg); border-color: var(--status-in-use-border); color: var(--status-in-use-text); }
+.semaphore-pill--con_observacion { background: var(--status-warning-bg); border-color: var(--status-warning-border); color: var(--status-warning-text); }
+.semaphore-pill--fuera_de_servicio { background: var(--status-offline-bg); border-color: var(--status-offline-border); color: var(--status-offline-text); }
+
+.station-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.station-card--disponible { border-color: var(--status-available-border); }
+.station-card--en_uso { border-color: var(--status-in-use-border); background: #f8fafc; }
+.station-card--con_observacion { border-color: var(--status-warning-border); }
+.station-card--fuera_de_servicio { border-color: var(--status-offline-border); }
+
+.station-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+}
+
+.status-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.status-dot--disponible { background: var(--status-available-border); }
+.status-dot--en_uso { background: var(--status-in-use-border); }
+.status-dot--con_observacion { background: var(--status-warning-border); }
+.status-dot--fuera_de_servicio { background: var(--status-offline-border); }
+
+.banner {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-weight: 600;
+  background: var(--status-in-use-bg);
+  color: var(--status-in-use-text);
+  border: 1px solid var(--status-in-use-border);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  z-index: 50;
+}
+
+.modal-backdrop[hidden] { display: none; }
+
+.modal-card {
+  background: var(--bg-card);
+  width: 100%;
+  max-width: 520px;
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.modal-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.5rem;
+}
+
+.btn-icon {
+  background: transparent;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+}

@@ -1,0 +1,32 @@
+:root {
+  --bg-page: #f1f5f9;
+  --bg-card: #ffffff;
+  --brand-primary: #1e3a8a;
+  --brand-accent: #2563eb;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border-color: #cbd5e1;
+
+  /* Semáforo: 1. Disponible (Verde) */
+  --status-available-bg: #dcfce7;
+  --status-available-border: #16a34a;
+  --status-available-text: #15803d;
+
+  /* Semáforo: 2. En uso (Azul) */
+  --status-in-use-bg: #dbeafe;
+  --status-in-use-border: #2563eb;
+  --status-in-use-text: #1d4ed8;
+
+  /* Semáforo: 3. Con observación (Amarillo) */
+  --status-warning-bg: #fef9c3;
+  --status-warning-border: #ca8a04;
+  --status-warning-text: #a16207;
+
+  /* Semáforo: 4. Fuera de servicio (Rojo) */
+  --status-offline-bg: #fee2e2;
+  --status-offline-border: #dc2626;
+  --status-offline-text: #b91c1c;
+
+  --radius: 10px;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
